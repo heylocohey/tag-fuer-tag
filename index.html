@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<link rel="manifest" href="manifest.json">
+<title>Tag für Tag</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#141f31;--panel2:#1b2940;--text:#eef4ff;--muted:#9aabc4;--line:#2a3a53;--blue:#6ba7ff;--green:#39c98a;--amber:#f5bd55}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101d31,#0b1220 55%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:24px 18px 12px;max-width:900px;margin:auto}h1{font-size:27px;margin:0 0 5px}h2{font-size:18px;margin:0 0 14px}.sub{color:var(--muted);font-size:13px}
+main{max-width:900px;margin:auto;padding:8px 16px 40px}.tabs{display:flex;gap:8px;overflow:auto;padding:8px 0 15px}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 14px;border-radius:12px;white-space:nowrap}.tab.active{background:#23416a;color:white;border-color:#3765a0}
+.panel{background:rgba(20,31,49,.96);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px;box-shadow:0 8px 30px #0002}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:var(--panel2);padding:13px;border-radius:14px}.stat strong{display:block;font-size:25px;margin-top:3px}.muted{color:var(--muted);font-size:13px}
+.progress{height:9px;background:#29384e;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:var(--green);width:0}
+.task{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task input{width:21px;height:21px;accent-color:var(--green);flex-shrink:0}.task .name{flex:1}.task.done .name{text-decoration:line-through;color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+button,.btn{border:0;border-radius:11px;padding:11px 14px;background:#2c5b95;color:white;font:inherit;cursor:pointer}.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}.danger{background:#67313a}.actions{display:flex;gap:8px;flex-wrap:wrap}
+input,select{background:#0d1727;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;width:100%}label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.days{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.days label{margin:0}.days input{display:none}.days span{display:block;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#0d1727}.days input:checked+span{background:#285184;border-color:#6ba7ff;color:white}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{border-radius:9px;min-height:44px;background:var(--panel2);display:grid;place-items:center;font-size:13px;border:1px solid transparent}.day.complete{background:#174d3c}.day.partial{background:#665020}.day.today{border-color:var(--blue)}.day.blank{background:transparent}
+.hidden{display:none!important}.empty{padding:18px;text-align:center;color:var(--muted)}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.historyrow{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>Tag für Tag</h1><div class="sub">Deine Aufgaben, dein Verlauf und deine Fortschritte.</div></header>
+<main>
+<nav class="tabs">
+<button class="tab active" data-tab="today">Heute</button><button class="tab" data-tab="calendar">Kalender</button><button class="tab" data-tab="tasks">Aufgaben</button><button class="tab" data-tab="stats">Statistik</button><button class="tab" data-tab="settings">Einstellungen</button>
+</nav>
+<section id="today" class="view">
+ <div class="panel">
+  <div class="sectionhead"><div><div class="muted" id="todayDate"></div><h2 style="margin:3px 0">Tagesübersicht</h2></div><div id="todayPercent" style="font-size:24px;font-weight:700">0%</div></div>
+  <div class="progress"><span id="todayBar"></span></div>
+  <div class="stats">
+   <div class="stat"><div class="muted">Erledigt</div><strong id="todayCount">0/0</strong></div>
+   <div class="stat"><div class="muted">Aktuelle Streak</div><strong id="streak">0 🔥</strong></div>
+   <div class="stat"><div class="muted">Erfolgreiche Tage</div><strong id="successful">0</strong></div>
+   <div class="stat"><div class="muted">Beste Streak</div><strong id="bestStreak">0 🏆</strong></div>
+  </div>
+ </div>
+ <div class="panel"><div class="sectionhead"><h2>Deine Aufgaben</h2><button class="secondary" onclick="showTab('tasks')">+ Verwalten</button></div><div id="todayTasks"></div></div>
+ <div class="panel"><h2>Erinnerungen</h2><p class="muted">Erlaube Benachrichtigungen und stelle Erinnerungszeiten bei deinen Aufgaben ein. Erinnerungsprüfungen laufen zuverlässig, solange die App geöffnet ist. Für garantierte Hintergrund-Erinnerungen ist später ein Push-Dienst nötig.</p><button id="notifyBtn" onclick="enableNotifications()">Benachrichtigungen erlauben</button><div class="small" id="notifyStatus" style="margin-top:8px"></div></div>
+</section>
+<section id="calendar" class="view hidden">
+ <div class="panel">
+  <div class="sectionhead"><button class="secondary" onclick="changeMonth(-1)">‹</button><h2 id="monthTitle"></h2><button class="secondary" onclick="changeMonth(1)">›</button></div>
+  <div class="calendar" id="calendarGrid"></div><p class="muted">Grün = alle geplanten Aufgaben erledigt · Gold = teilweise erledigt · Tippe einen Tag an, um Details zu sehen.</p>
+ </div><div class="panel"><h2 id="selectedTitle">Tagesdetails</h2><div id="selectedDetails" class="empty">Wähle einen Tag im Kalender.</div></div>
+</section>
+<section id="tasks" class="view hidden">
+ <div class="panel"><div class="sectionhead"><h2>Aufgaben verwalten</h2><button onclick="newTask()">+ Neue Aufgabe</button></div><div id="taskList"></div></div>
+ <div class="panel hidden" id="taskEditor"><h2 id="editorTitle">Neue Aufgabe</h2>
+  <label for="taskName">Bezeichnung</label><input id="taskName" placeholder="z. B. Lesen">
+  <div class="formgrid"><div><label for="taskRepeat">Wiederholung</label><select id="taskRepeat" onchange="repeatChanged()"><option value="daily">Täglich</option><option value="weekdays">Bestimmte Wochentage</option><option value="once">Einmalig</option></select></div><div><label for="taskTime">Erinnerung</label><input type="time" id="taskTime" value="18:00"></div></div>
+  <div id="weekdayBox"><label>Wochentage</label><div class="days" id="weekdayChoices"></div></div>
+  <div id="onceBox" class="hidden"><label for="onceDate">Datum</label><input type="date" id="onceDate"></div>
+  <div class="actions" style="margin-top:16px"><button onclick="saveTask()">Speichern</button><button class="secondary" onclick="closeEditor()">Abbrechen</button></div>
+ </div>
+</section>
+<section id="stats" class="view hidden">
+ <div class="panel"><h2>Deine Statistik</h2><div class="stats">
+  <div class="stat"><div class="muted">Erledigte Tage</div><strong id="statDays">0</strong></div><div class="stat"><div class="muted">Aktuelle Streak</div><strong id="statCurrent">0</strong></div><div class="stat"><div class="muted">Längste Streak</div><strong id="statBest">0</strong></div><div class="stat"><div class="muted">Erledigungsquote</div><strong id="statRate">0%</strong></div>
+ </div></div><div class="panel"><h2>Letzte 30 Tage</h2><div id="historyList"></div></div>
+</section>
+<section id="settings" class="view hidden">
+ <div class="panel"><h2>Einstellungen</h2><p class="muted">Deine Daten werden lokal in diesem Browser auf diesem Gerät gespeichert. Lösche die Browserdaten nicht, wenn du deinen Verlauf behalten möchtest.</p><div class="actions"><button class="secondary" onclick="exportData()">Daten sichern (JSON)</button><button class="secondary" onclick="document.getElementById('importFile').click()">Sicherung importieren</button><input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)"></div></div>
+ <div class="panel"><h2>Hinweis zu Benachrichtigungen</h2><p class="muted">Android/Chrome kann Benachrichtigungen einschränken, wenn die App geschlossen ist oder Energiesparfunktionen aktiv sind. Diese Version erinnert dich während der Nutzung und prüft beim erneuten Öffnen überfällige Erinnerungen. Vollständig zeitgesteuerte Hintergrund-Push-Nachrichten benötigen einen externen Push-Server.</p></div>
+</section>
+</main>
+<script>
+const KEY='tagfuerTag_v1', names=['Mo','Di','Mi','Do','Fr','Sa','So'];
+let db=load(), editing=null, shownMonth=new Date(), selectedDate=null, reminderTimer=null;
+function iso(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parseDate(s){let [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function today(){return iso()}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{tasks:[],days:{},reminded:{}}}catch{return {tasks:[],days:{},reminded:{}}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function dayName(date){return (parseDate(date).getDay()+6)%7}
+function activeTasks(date){return db.tasks.filter(t=>t.active!==false&&(t.repeat==='daily'||(t.repeat==='weekdays'&&t.days.includes(dayName(date)))||(t.repeat==='once'&&t.date===date)))}
+function dayRecord(date){let tasks=activeTasks(date);let r=db.days[date]||{};return {tasks,done:r.done||{}}}
+function isComplete(date){let {tasks,done}=dayRecord(date);return tasks.length>0&&tasks.every(t=>done[t.id]===true)}
+function progress(date){let {tasks,done}=dayRecord(date);return {n:tasks.filter(t=>done[t.id]).length,total:tasks.length}}
+function setDone(date,id,val){if(!db.days[date])db.days[date]={done:{}};db.days[date].done[id]=val;save();render()}
+function showTab(id){document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='calendar')renderCalendar();if(id==='tasks')renderTasks();if(id==='stats')renderStats()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function renderToday(){let d=today(),p=progress(d),pct=p.total?Math.round(p.n/p.total*100):0;document.getElementById('todayDate').textContent=new Intl.DateTimeFormat('de-AT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());document.getElementById('todayPercent').textContent=pct+'%';document.getElementById('todayBar').style.width=pct+'%';document.getElementById('todayCount').textContent=p.n+'/'+p.total;let box=document.getElementById('todayTasks');box.innerHTML='';let tasks=activeTasks(d);if(!tasks.length)box.innerHTML='<div class="empty">Für heute sind keine Aufgaben geplant. Lege unter „Aufgaben“ eine neue an.</div>';tasks.forEach(t=>{let row=document.createElement('div');row.className='task '+(db.days[d]?.done?.[t.id]?'done':'');let cb=document.createElement('input');cb.type='checkbox';cb.checked=!!db.days[d]?.done?.[t.id];cb.onchange=()=>setDone(d,t.id,cb.checked);let name=document.createElement('div');name.className='name';name.textContent=t.name;let time=document.createElement('span');time.className='small';time.textContent=t.time||'';row.append(cb,name,time);box.append(row)});let s=streaks();document.getElementById('streak').textContent=s.current+' 🔥';document.getElementById('successful').textContent=s.total;document.getElementById('bestStreak').textContent=s.best+' 🏆'}
+function streaks(){let dates=Object.keys(db.days).filter(d=>isComplete(d)).sort();let total=dates.length,best=0,run=0,prev=null;for(let d of dates){let cur=parseDate(d);if(prev&&Math.round((cur-prev)/86400000)===1)run++;else run=1;best=Math.max(best,run);prev=cur}let cur=0,dt=parseDate(today());if(isComplete(today())){cur=1;dt.setDate(dt.getDate()-1)}else dt.setDate(dt.getDate()-1);while(isComplete(iso(dt))){cur++;dt.setDate(dt.getDate()-1)}return {total,best,current:cur}}
+function render(){renderToday();if(!document.getElementById('calendar').classList.contains('hidden'))renderCalendar();if(!document.getElementById('tasks').classList.contains('hidden'))renderTasks();if(!document.getElementById('stats').classList.contains('hidden'))renderStats()}
+function renderTasks(){let el=document.getElementById('taskList');el.innerHTML='';if(!db.tasks.length){el.innerHTML='<div class="empty">Noch keine Aufgaben angelegt.</div>';return}db.tasks.forEach(t=>{let row=document.createElement('div');row.className='historyrow';let desc=t.repeat==='daily'?'Täglich':t.repeat==='weekdays'?t.days.map(x=>names[x]).join(', '):'Einmalig: '+t.date;let left=document.createElement('div');left.innerHTML='<strong></strong><div class="small"></div>';left.querySelector('strong').textContent=t.name;left.querySelector('.small').textContent=desc+(t.time?' · Erinnerung '+t.time:'');let acts=document.createElement('div');acts.className='actions';let edit=document.createElement('button');edit.className='secondary';edit.textContent='Ändern';edit.onclick=()=>editTask(t.id);let del=document.createElement('button');del.className='danger';del.textContent='Löschen';del.onclick=()=>{if(confirm('Aufgabe löschen? Bereits gespeicherte Tagesergebnisse bleiben erhalten.')){t.active=false;save();renderTasks();renderToday()}};acts.append(edit,del);row.append(left,acts);el.append(row)})}
+function newTask(){editing=null;document.getElementById('editorTitle').textContent='Neue Aufgabe';document.getElementById('taskName').value='';document.getElementById('taskRepeat').value='daily';document.getElementById('taskTime').value='18:00';document.getElementById('onceDate').value=today();document.querySelectorAll('#weekdayChoices input').forEach((x,i)=>x.checked=[0,2,4].includes(i));repeatChanged();document.getElementById('taskEditor').classList.remove('hidden')}
+function editTask(id){let t=db.tasks.find(x=>x.id===id);editing=id;document.getElementById('editorTitle').textContent='Aufgabe bearbeiten';document.getElementById('taskName').value=t.name;document.getElementById('taskRepeat').value=t.repeat;document.getElementById('taskTime').value=t.time||'';document.getElementById('onceDate').value=t.date||today();document.querySelectorAll('#weekdayChoices input').forEach((x,i)=>x.checked=t.days?.includes(i));repeatChanged();document.getElementById('taskEditor').classList.remove('hidden')}
+function closeEditor(){document.getElementById('taskEditor').classList.add('hidden')}
+function repeatChanged(){let r=document.getElementById('taskRepeat').value;document.getElementById('weekdayBox').classList.toggle('hidden',r!=='weekdays');document.getElementById('onceBox').classList.toggle('hidden',r!=='once')}
+function saveTask(){let name=document.getElementById('taskName').value.trim();if(!name){alert('Bitte gib einen Namen ein.');return}let repeat=document.getElementById('taskRepeat').value;let days=[...document.querySelectorAll('#weekdayChoices input:checked')].map(x=>Number(x.value));if(repeat==='weekdays'&&!days.length){alert('Bitte wähle mindestens einen Wochentag.');return}let t={id:editing||('t'+Date.now()),name,repeat,days,time:document.getElementById('taskTime').value,date:document.getElementById('onceDate').value,active:true};if(editing){let old=db.tasks.findIndex(x=>x.id===editing);db.tasks[old]={...db.tasks[old],...t}}else db.tasks.push(t);save();closeEditor();render()}
+function renderCalendar(){let y=shownMonth.getFullYear(),m=shownMonth.getMonth();document.getElementById('monthTitle').textContent=new Intl.DateTimeFormat('de-AT',{month:'long',year:'numeric'}).format(shownMonth);let grid=document.getElementById('calendarGrid');grid.innerHTML='';names.forEach(n=>{let x=document.createElement('div');x.className='muted';x.style.textAlign='center';x.textContent=n;grid.append(x)});let offset=(new Date(y,m,1).getDay()+6)%7;for(let i=0;i<offset;i++){let b=document.createElement('div');b.className='day blank';grid.append(b)}let count=new Date(y,m+1,0).getDate();for(let d=1;d<=count;d++){let date=iso(new Date(y,m,d)),p=progress(date),b=document.createElement('button');b.className='day'+(p.total&&p.n===p.total?' complete':p.n?' partial':'')+(date===today()?' today':'');b.textContent=d;b.onclick=()=>showDay(date);grid.append(b)}}
+function changeMonth(n){shownMonth=new Date(shownMonth.getFullYear(),shownMonth.getMonth()+n,1);renderCalendar()}
+function showDay(date){selectedDate=date;let p=progress(date),el=document.getElementById('selectedDetails');document.getElementById('selectedTitle').textContent=new Intl.DateTimeFormat('de-AT',{dateStyle:'full'}).format(parseDate(date));el.innerHTML='';let tasks=activeTasks(date);if(!tasks.length){el.textContent='Keine geplanten Aufgaben.';return}tasks.forEach(t=>{let row=document.createElement('div');row.className='historyrow';let n=document.createElement('span');n.textContent=t.name;let v=document.createElement('span');v.textContent=db.days[date]?.done?.[t.id]?'✓ Erledigt':'Offen';v.style.color=db.days[date]?.done?.[t.id]?'var(--green)':'var(--amber)';row.append(n,v);el.append(row)});let summary=document.createElement('p');summary.className='muted';summary.textContent=`${p.n} von ${p.total} Aufgaben erledigt`;el.append(summary)}
+function renderStats(){let s=streaks();document.getElementById('statDays').textContent=s.total;document.getElementById('statCurrent').textContent=s.current;document.getElementById('statBest').textContent=s.best;let dates=Object.keys(db.days).sort().slice(-30),done=0,total=0;dates.forEach(d=>{let p=progress(d);done+=p.n;total+=p.total});document.getElementById('statRate').textContent=total?Math.round(done/total*100)+'%':'0%';let el=document.getElementById('historyList');el.innerHTML='';dates.reverse().forEach(d=>{let p=progress(d),r=document.createElement('div');r.className='historyrow';let a=document.createElement('span');a.textContent=new Intl.DateTimeFormat('de-AT',{day:'2-digit',month:'short',year:'numeric'}).format(parseDate(d));let b=document.createElement('strong');b.textContent=p.n+'/'+p.total;r.append(a,b);el.append(r)})}
+function enableNotifications(){if(!('Notification'in window)){alert('Dieser Browser unterstützt keine Benachrichtigungen.');return}Notification.requestPermission().then(p=>{document.getElementById('notifyStatus').textContent=p==='granted'?'Benachrichtigungen erlaubt.':'Keine Berechtigung erteilt.';checkReminders()})}
+function checkReminders(){if(!('Notification'in window)||Notification.permission!=='granted')return;let now=new Date(),d=today(),mins=now.getHours()*60+now.getMinutes();activeTasks(d).forEach(t=>{if(!t.time||db.days[d]?.done?.[t.id])return;let [h,m]=t.time.split(':').map(Number),at=h*60+m,key=d+'_'+t.id;if(mins>=at&&!db.reminded[key]){db.reminded[key]=true;save();new Notification('Noch offen: '+t.name,{body:'Deine Aufgabe für heute ist noch nicht abgehakt.'})}})}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tag-fuer-tag-sicherung.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.tasks)||!x.days)throw 0;db=x;save();render();alert('Sicherung importiert.')}catch{alert('Datei konnte nicht gelesen werden.')}};r.readAsText(f)}
+for(let i=0;i<7;i++){let l=document.createElement('label'),inp=document.createElement('input'),s=document.createElement('span');inp.type='checkbox';inp.value=i;inp.checked=[0,2,4].includes(i);s.textContent=names[i];l.append(inp,s);document.getElementById('weekdayChoices').append(l)}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();checkReminders();reminderTimer=setInterval(checkReminders,60000);
+</script>
+</body></html>

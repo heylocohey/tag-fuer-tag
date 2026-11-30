@@ -1,0 +1,9 @@
+{
+  "name": "Tag für Tag – Aufgaben & Routinen",
+  "short_name": "Tag für Tag",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "description": "Tägliche Aufgaben, Kalender, Verlauf und Streaks."
+}
