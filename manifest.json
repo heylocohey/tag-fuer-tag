@@ -1,9 +1,29 @@
 {
+  "id": "./",
   "name": "Tag für Tag – Aufgaben & Routinen",
   "short_name": "Tag für Tag",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "background_color": "#0b1220",
   "theme_color": "#101827",
-  "description": "Tägliche Aufgaben, Kalender, Verlauf und Streaks."
+  "description": "Tägliche Aufgaben, Kalender, Verlauf und Streaks.",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
